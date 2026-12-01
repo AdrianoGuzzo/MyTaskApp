@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using MyTaskApp.Application.Planning;
 using MyTaskApp.Desktop.ViewModels;
 using MyTaskApp.Desktop.Views;
+using MyTaskApp.Domain.External;
 using MyTaskApp.Domain.Tasks;
 
 namespace MyTaskApp.Desktop.Tests.ViewModels;
@@ -70,6 +71,41 @@ public class TodayRowMenuRenderingTests
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
         return menu;
+    }
+
+    [AvaloniaFact]
+    public async Task JiraStatus_FollowsThePersistedLinkOnReload()
+    {
+        var task = Row("Revisar cadastro");
+        var runner = new FakeUseCaseRunner();
+        var viewModel = new TodayViewModel(runner, new FakeConfirmationDialog(),
+            new FakeClipboardWriter(), TimeProvider.System, NullLogger<TodayViewModel>.Instance);
+        var window = new MainWindow { DataContext = viewModel };
+        window.Show();
+
+        async Task<TextBlock> ReloadAsync(ExternalLink? link)
+        {
+            runner.Result = new TodayBoard(Date, [], [], [task with { External = link }], [], []);
+            await viewModel.LoadAsync(CancellationToken.None);
+            window.UpdateLayout();
+            return window.GetVisualDescendants().OfType<TextBlock>()
+                .Single(text => text.Classes.Contains("rowIssueStatus"));
+        }
+
+        ExternalLink Link(string? status) => ExternalLink.Create(
+            "Jira", "PROJ-123", task.Title, "https://jira.example.invalid/browse/PROJ-123",
+            "Task", status, DateTimeOffset.UnixEpoch);
+
+        var status = await ReloadAsync(Link("Em andamento"));
+        status.IsEffectivelyVisible.Should().BeTrue();
+        status.Text.Should().Be("Em andamento");
+
+        status = await ReloadAsync(Link("Concluído"));
+        status.IsEffectivelyVisible.Should().BeTrue();
+        status.Text.Should().Be("Concluído");
+
+        (await ReloadAsync(Link(null))).IsEffectivelyVisible.Should().BeFalse();
+        (await ReloadAsync(null)).IsEffectivelyVisible.Should().BeFalse();
     }
 
     [AvaloniaFact]
