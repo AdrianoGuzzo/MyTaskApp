@@ -24,7 +24,8 @@ branch.
   tarefa sem vínculo.
 - **A linha vira `GAECO-1234 título`** e a tarefa nasce vinculada. Apagar a
   chave desfaz o vínculo.
-- **Na lista**, o tipo e a chave aparecem em destaque acima do título. Um
+- **Na lista Hoje**, o tipo, a chave e o último status lido do Jira aparecem
+  acima do título. O status salvo fica visível sem rede e muda em **Atualizar do Jira**. Um
   clique abre a issue. O menu `⋯` copia a chave, o link e o nome da branch, e
   abre o terminal e a pasta do worktree.
 - **Na tarefa**, um cartão com tipo, chave, status, título, branch e "lido do
