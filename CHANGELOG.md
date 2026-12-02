@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.37.0](https://github.com/AdrianoGuzzo/MyTaskApp/compare/v1.36.3...v1.37.0) (2026-12-02)
+
+
+### Added
+
+* mostre o status do Jira na lista Hoje ([#236](https://github.com/AdrianoGuzzo/MyTaskApp/issues/236)) ([a797c16](https://github.com/AdrianoGuzzo/MyTaskApp/commit/a797c1630fbb30afb04c3c890120c8aa02823923))
+
 ## [1.36.3](https://github.com/AdrianoGuzzo/MyTaskApp/compare/v1.36.2...v1.36.3) (2026-11-24)
 
 
