@@ -374,7 +374,7 @@ public sealed partial class TaskNotesViewModel(
             card.Load(row.TaskId, row.External, row.IsCompleted);
             card.BranchSuggested -= Developments.SuggestBranch;
             card.BranchSuggested += Developments.SuggestBranch;
-            _ = card.ActivateAsync(CancellationToken.None);
+            _ = card.ActivateAsync(CancellationToken.None, refreshIssue: true);
         }
 
         OriginText = null;

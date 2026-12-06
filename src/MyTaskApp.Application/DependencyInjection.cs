@@ -371,6 +371,8 @@ public static class DependencyInjection
         // autenticação vêm da Infrastructure; a busca é singleton porque o cache
         // do autocomplete vale para o app inteiro.
         services.TryAddSingleton<ExternalTaskSearch>();
+        services.TryAddSingleton<AutomaticExternalRefresh>();
+        services.AddScoped<ApplyAutomaticExternalRefreshHandler>();
         services.AddScoped<SearchExternalTasksHandler>();
         services.AddScoped<GetTaskExternalContextHandler>();
         services.AddScoped<LinkTaskToExternalHandler>();

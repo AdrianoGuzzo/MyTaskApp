@@ -99,6 +99,14 @@ public sealed partial class App : Avalonia.Application
                 // Primeira carga dispara fora do caminho de inicialização da UI,
                 // para a janela aparecer sem esperar o banco.
                 _ = todayViewModel.LoadAsync(CancellationToken.None);
+                window.Activated += (_, _) => _ = todayViewModel.RefreshVisibleIssuesAsync();
+                window.PropertyChanged += (_, change) =>
+                {
+                    if (change.Property == MainWindow.IsVisibleProperty && window.IsVisible)
+                    {
+                        _ = todayViewModel.RefreshVisibleIssuesAsync();
+                    }
+                };
 
                 SetUpTray(Services, desktop, window);
                 StartReminders(Services, window, todayViewModel);
