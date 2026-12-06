@@ -241,7 +241,7 @@ Pré-requisitos:
 
 | | |
 |---|---|
-| .NET SDK | **10.0.401** (pinado em `global.json`) |
+| .NET SDK | **10.0.403** (pinado em `global.json`) |
 | Inno Setup | **6**: `winget install -e --id JRSoftware.InnoSetup` (só para o instalador Windows) |
 | `dotnet-ef` | `dotnet tool restore` (só para criar migrations) |
 

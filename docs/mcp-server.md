@@ -501,8 +501,8 @@ vez de ganhar uma implementação paralela:
 ## Testes
 
 ```powershell
-dotnet test tests/MyTaskApp.Mcp.Tests            # o servidor de verdade, com o cliente oficial
-dotnet test MyTaskApp.slnx                       # todo o desktop
+dotnet test --project tests/MyTaskApp.Mcp.Tests            # o servidor de verdade, com o cliente oficial
+dotnet test --solution MyTaskApp.slnx                       # todo o desktop
 ```
 
 `MyTaskApp.Mcp.Tests` sobe o Kestrel numa porta livre e fala com ele pelo

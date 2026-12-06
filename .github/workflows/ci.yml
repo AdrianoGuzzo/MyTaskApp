@@ -50,7 +50,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results
-          path: artifacts/coverage/raw/*.trx
+          path: artifacts/coverage/raw/**/*.trx
           if-no-files-found: ignore
 
       - name: Publicar relatório de cobertura
@@ -115,10 +115,10 @@ jobs:
 
       - name: Testar o servidor de sincronização
         run: >
-          dotnet test tests/MyTaskApp.Server.IntegrationTests/MyTaskApp.Server.IntegrationTests.csproj
+          dotnet test --project tests/MyTaskApp.Server.IntegrationTests/MyTaskApp.Server.IntegrationTests.csproj
           -c Release
-          --logger "trx;LogFileName=server-integration.trx"
           --results-directory artifacts/server-integration
+          -- --report-xunit-trx --report-xunit-trx-filename server-integration.trx
 
       - name: Publicar resultados
         if: always()
@@ -143,11 +143,12 @@ jobs:
 
       - name: Testar o pseudoterminal e o terminal do agente
         run: >
-          dotnet test tests/MyTaskApp.Infrastructure.Tests/MyTaskApp.Infrastructure.Tests.csproj
+          dotnet test --project tests/MyTaskApp.Infrastructure.Tests/MyTaskApp.Infrastructure.Tests.csproj
           -c Release
-          --filter "FullyQualifiedName~Terminals&FullyQualifiedName!~QuickCommandTerminalTests"
-          --logger "trx;LogFileName=terminal-linux.trx"
           --results-directory artifacts/terminal-linux
+          -- --filter-namespace "MyTaskApp.Infrastructure.Tests.Terminals*"
+          --filter-not-class "*QuickCommandTerminalTests*"
+          --report-xunit-trx --report-xunit-trx-filename terminal-linux.trx
 
       - name: Publicar resultados
         if: always()

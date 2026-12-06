@@ -914,7 +914,7 @@ bancos de teste, e cobrem a cópia comum e a mascarada:
 PG_TESTE_SENHA=$(openssl rand -hex 12)
 docker run -d --name pg-teste -e POSTGRES_PASSWORD="$PG_TESTE_SENHA" -p 55432:5432 postgres:17
 export MYTASKAPP_TEST_POSTGRES="Host=localhost;Port=55432;Username=postgres;Password=$PG_TESTE_SENHA;Database=postgres"
-dotnet test tests/MyTaskApp.Infrastructure.Tests --filter "FullyQualifiedName~PostgresIntegrationTests"
+dotnet test --project tests/MyTaskApp.Infrastructure.Tests -- --filter-class "*.PostgresIntegrationTests"
 ```
 
 Sem a variável, o teste se dispensa. Os testes escolhem as ferramentas como a

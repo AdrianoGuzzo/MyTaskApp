@@ -20,7 +20,7 @@ public sealed class ProcessRunnerGrandchildCollection;
 /// atrasar 6 s: o prazo tem folga para isso, e o neto vive o bastante para
 /// a folga não esconder a espera.
 /// </remarks>
-[Collection(nameof(ProcessRunnerGrandchildCollection))]
+[Collection<ProcessRunnerGrandchildCollection>]
 public class ProcessRunnerGrandchildTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
