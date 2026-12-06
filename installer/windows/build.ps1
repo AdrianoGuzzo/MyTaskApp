@@ -157,7 +157,13 @@ Write-Host "    ISCC              : $iscc"
 
 if (-not $SkipTests) {
     Write-Step 'Rodando os testes'
-    Invoke-Checked 'dotnet test' { dotnet test $solution -c Release --nologo }
+    Push-Location $repoRoot
+    try {
+        Invoke-Checked 'dotnet test' { dotnet test --solution $solution -c Release -- --no-banner }
+    }
+    finally {
+        Pop-Location
+    }
 }
 
 # --- Publish ---------------------------------------------------------------

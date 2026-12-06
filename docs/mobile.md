@@ -555,9 +555,9 @@ extraia o `MyTaskApp-<versão>-ios-unsigned.ipa`. O servidor de sincronização
 ## Testes
 
 ```bash
-dotnet test tests/MyTaskApp.Mobile.Core.Tests                                   # o app sem MAUI
-dotnet test tests/MyTaskApp.Infrastructure.Tests                                # login do celular, AddLocalData, origem
-dotnet test tests/MyTaskApp.Server.IntegrationTests --filter "PhoneSyncTests"   # ponta a ponta, precisa de Docker
+dotnet test --project tests/MyTaskApp.Mobile.Core.Tests                                   # o app sem MAUI
+dotnet test --project tests/MyTaskApp.Infrastructure.Tests                                # login do celular, AddLocalData, origem
+dotnet test --project tests/MyTaskApp.Server.IntegrationTests -- --filter-class "*.PhoneSyncTests"   # ponta a ponta, precisa de Docker
 ```
 
 - **Testes do Mobile.Core:**

@@ -115,7 +115,7 @@ Configuração avançada (`appsettings.user.json`): [`docs/configuration.md`](do
 dotnet tool restore
 dotnet build MyTaskApp.slnx
 dotnet run --project src/MyTaskApp.Desktop   # cuidado: usa o mesmo banco do app instalado
-dotnet test MyTaskApp.slnx
+dotnet test --solution MyTaskApp.slnx
 ```
 
 Pré-requisitos, solutions, migrations, instalador local e como contribuir:

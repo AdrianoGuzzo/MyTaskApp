@@ -8,7 +8,7 @@
 
     Roda as duas solutions, a do desktop (MyTaskApp.slnx) e a do servidor
     (MyTaskApp.Server.slnx). Cada projeto de teste gera um
-    coverage.cobertura.xml (coverage.runsettings); o ReportGenerator junta
+    coverage.cobertura.*.xml; o ReportGenerator junta
     todos. Uma linha coberta por qualquer suite conta como coberta.
 
     Saidas, em artifacts/coverage:
@@ -49,7 +49,6 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $solutions = @('MyTaskApp.slnx', 'MyTaskApp.Server.slnx') | ForEach-Object { Join-Path $root $_ }
-$settings = Join-Path $root 'coverage.runsettings'
 $outDir = Join-Path $root 'artifacts/coverage'
 $rawDir = Join-Path $outDir 'raw'
 $reportDir = Join-Path $outDir 'report'
@@ -65,35 +64,60 @@ if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
 
 $testsFailed = $false
 foreach ($solution in $solutions) {
+    $solutionRawDir = Join-Path $rawDir ([IO.Path]::GetFileNameWithoutExtension($solution))
     $testArgs = @(
-        'test', $solution,
+        'test', '--solution', $solution,
         '-c', $Configuration,
-        # Limita a disputa por CPU entre projetos durante a coleta de cobertura.
-        '-maxcpucount:2',
-        '--nologo',
-        '--settings', $settings,
-        '--collect', 'XPlat Code Coverage',
-        '--results-directory', $rawDir,
-        '--logger', 'trx'
+        '--max-parallel-test-modules', '2',
+        '--results-directory', $solutionRawDir,
+        '--results-directory-layout', 'per-module'
     )
     if ($NoBuild) { $testArgs += '--no-build' }
 
+    # So o codigo do produto conta. O Desktop tem AssemblyName MyTaskApp.
+    # Exclui migrations e arquivos emitidos por geradores.
+    $testArgs += @(
+        '--', '--no-banner', '--report-xunit-trx',
+        '--coverlet', '--coverlet-output-format', 'cobertura',
+        '--coverlet-include', '[MyTaskApp.Domain]*',
+        '--coverlet-include', '[MyTaskApp.Application]*',
+        '--coverlet-include', '[MyTaskApp.Infrastructure]*',
+        '--coverlet-include', '[MyTaskApp.Mcp]*',
+        '--coverlet-include', '[MyTaskApp.Sync.Contracts]*',
+        '--coverlet-include', '[MyTaskApp.Remote.Contracts]*',
+        '--coverlet-include', '[MyTaskApp.Mobile.Core]*',
+        '--coverlet-include', '[MyTaskApp.Server.Application]*',
+        '--coverlet-include', '[MyTaskApp]*',
+        '--coverlet-exclude-by-file', '**/Persistence/Migrations/*.cs',
+        '--coverlet-exclude-by-file', '**/obj/**/*.cs',
+        '--coverlet-exclude-by-attribute', 'GeneratedCodeAttribute',
+        '--coverlet-exclude-by-attribute', 'CompilerGeneratedAttribute',
+        '--coverlet-exclude-by-attribute', 'ExcludeFromCodeCoverageAttribute',
+        '--coverlet-skip-auto-props'
+    )
+
     # Uma solution vermelha nao impede a outra de rodar: o relatorio sai inteiro.
-    & dotnet @testArgs
-    if ($LASTEXITCODE -ne 0) { $testsFailed = $true }
+    Push-Location $root
+    try {
+        & dotnet @testArgs
+        if ($LASTEXITCODE -ne 0) { $testsFailed = $true }
+    }
+    finally {
+        Pop-Location
+    }
 }
 
 # Mesmo com teste vermelho o relatorio sai: ajuda a ver o que ficou de fora.
-$reports = Get-ChildItem $rawDir -Recurse -Filter 'coverage.cobertura.xml' -ErrorAction SilentlyContinue
+$reports = Get-ChildItem $rawDir -Recurse -Filter 'coverage.cobertura.*.xml' -ErrorAction SilentlyContinue
 if (-not $reports) {
-    throw 'Nenhum coverage.cobertura.xml gerado. O coverlet.collector esta referenciado nos testes?'
+    throw 'Nenhum coverage.cobertura.*.xml gerado. O coverlet.MTP esta referenciado nos testes?'
 }
 
 Push-Location $root
 try {
     & dotnet tool restore | Out-Null
     & dotnet reportgenerator `
-        "-reports:$rawDir/**/coverage.cobertura.xml" `
+        "-reports:$rawDir/**/coverage.cobertura.*.xml" `
         "-targetdir:$reportDir" `
         '-reporttypes:Html;JsonSummary;MarkdownSummaryGithub' `
         '-title:MyTaskApp' `

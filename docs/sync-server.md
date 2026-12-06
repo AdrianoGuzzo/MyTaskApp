@@ -857,9 +857,9 @@ infraestrutura de ninguém. Quem instala aponta para o próprio servidor
 ## 6. Testes
 
 ```powershell
-dotnet test MyTaskApp.Server.slnx                        # tudo do servidor
-dotnet test tests/MyTaskApp.Server.Application.Tests     # sem banco
-dotnet test tests/MyTaskApp.Server.IntegrationTests      # PostgreSQL real
+dotnet test --solution MyTaskApp.Server.slnx                        # tudo do servidor
+dotnet test --project tests/MyTaskApp.Server.Application.Tests     # sem banco
+dotnet test --project tests/MyTaskApp.Server.IntegrationTests      # PostgreSQL real
 ```
 
 Os testes de integração sobem um `postgres:17-alpine` pelo Testcontainers, com

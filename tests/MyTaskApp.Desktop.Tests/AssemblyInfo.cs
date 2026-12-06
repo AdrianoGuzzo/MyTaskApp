@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Headless;
 using MyTaskApp.Desktop;
+using Xunit.Sdk;
+using Xunit.v3;
 
 [assembly: AvaloniaTestApplication(typeof(MyTaskApp.Desktop.Tests.TestAppBuilder))]
 
@@ -9,7 +11,7 @@ using MyTaskApp.Desktop;
 // encoste no Dispatcher (direto ou por um ViewModel) fica dono dele, e o
 // [AvaloniaFact] da vez cai no setup com "a different thread owns it" —
 // intermitente no CI. Em série, ninguém disputa o Dispatcher.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]
 
 namespace MyTaskApp.Desktop.Tests;
 

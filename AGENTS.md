@@ -49,8 +49,8 @@ de propósito: carregue só o documento que a tarefa pede.
 
 ```bash
 dotnet build MyTaskApp.slnx -c Release        # sem avisos
-dotnet test tests/MyTaskApp.<Suíte>.Tests     # a suíte da área tocada
-dotnet test MyTaskApp.Server.slnx             # se mexeu no servidor ou nos contratos (precisa de Docker)
+dotnet test --project tests/MyTaskApp.<Suíte>.Tests     # a suíte da área tocada
+dotnet test --solution MyTaskApp.Server.slnx             # se mexeu no servidor ou nos contratos (precisa de Docker)
 pwsh ./scripts/coverage.ps1                   # antes do PR: testes + cobertura (80% linhas, 70% branches)
 ```
 

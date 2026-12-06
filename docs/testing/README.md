@@ -5,11 +5,14 @@ Estratégia, comandos e armadilhas conhecidas. Ambiente e build estão em
 
 ## Comandos
 
+O SDK usa Microsoft.Testing.Platform. Passe os filtros do xUnit depois de
+`--`.
+
 ```bash
-dotnet test MyTaskApp.slnx          # desktop, celular sem MAUI e contratos
-dotnet test MyTaskApp.Server.slnx   # servidor de sincronização (+ ponta a ponta)
-dotnet test tests/MyTaskApp.Domain.Tests   # uma suíte só
-dotnet test MyTaskApp.slnx --filter "FullyQualifiedName~TodayClassifier"   # um recorte
+dotnet test --solution MyTaskApp.slnx          # desktop, celular sem MAUI e contratos
+dotnet test --solution MyTaskApp.Server.slnx   # servidor de sincronização (+ ponta a ponta)
+dotnet test --project tests/MyTaskApp.Domain.Tests   # uma suíte só
+dotnet test --solution MyTaskApp.slnx -- --filter-class "*TodayClassifier*"   # um recorte
 ```
 
 Portão de cobertura, o mesmo do CI (mínimo de **80% de linhas** e **70% de
@@ -21,8 +24,13 @@ pwsh ./scripts/coverage.ps1 -Open   # relatório em artifacts/coverage/report/in
 
 O script roda as duas solutions, junta os relatórios (ReportGenerator) e reprova
 se algum teste falhar ou se a cobertura ficar abaixo do mínimo. Baixar o mínimo
-exige um motivo no PR. O que conta para a cobertura está em `coverage.runsettings`
-(migrations e `obj/` ficam fora).
+exige um motivo no PR. Os filtros de cobertura ficam em `scripts/coverage.ps1`
+(migrations e `obj/` ficam fora). Cada projeto grava TRX e Cobertura em sua
+própria pasta sob `artifacts/coverage/raw`. A opção de layout por projeto
+está disponível no SDK fixado em `global.json`.
+
+O Desktop usa a build noturna oficial de `Avalonia.Headless.XUnit` com suporte
+ao xUnit 4. O `NuGet.Config` direciona apenas esse pacote ao feed da Avalonia.
 
 ## Suítes
 
@@ -67,7 +75,7 @@ desenha e fecha sem matar. Os do modo sem terminal (`ClaudeHeadlessTests`,
 `Agent.Tests`, `Mcp.Tests`) chamam o modelo e pedem login.
 
 ```bash
-MYTASKAPP_TEST_CLAUDE=1 dotnet test tests/MyTaskApp.Infrastructure.Tests --filter "FullyQualifiedName~ClaudeTerminalTests"
+MYTASKAPP_TEST_CLAUDE=1 dotnet test --project tests/MyTaskApp.Infrastructure.Tests -- --filter-class "*.ClaudeTerminalTests"
 ```
 
 ## O que testar, e onde
@@ -106,7 +114,7 @@ promessa que só quebra na mesa de alguém que desconectou um monitor.
 
 1. `dotnet build MyTaskApp.slnx -c Release` sem aviso (avisos são erros).
 2. A suíte da área tocada passa; antes do PR, `pwsh ./scripts/coverage.ps1`.
-3. Mexeu no servidor ou no contrato da sincronização: `dotnet test MyTaskApp.Server.slnx`
+3. Mexeu no servidor ou no contrato da sincronização: `dotnet test --solution MyTaskApp.Server.slnx`
    com Docker ligado (sem Docker, os testes de integração **pulam**, não passam).
 4. Ferramenta MCP nova ou removida: atualizar `docs/mcp-server.md` (o
    `DocumentationTests` cobra).
@@ -125,15 +133,15 @@ promessa que só quebra na mesa de alguém que desconectou um monitor.
   verificam justamente o caminho padrão; a suíte já se isola em pasta temporária.
 - **Menos testes "aprovados" do que existem, sem nenhuma falha** = o processo de
   teste caiu (stack overflow, exit code `-1073741571`). Rode com
-  `--logger "console;verbosity=normal"` e procure `Stack overflow` /
-  `Test process crashed`. Um caso real: `ComboBox` com `ItemTemplate` de
+  `-- --output Detailed` e procure `Stack overflow` /
+  o código de saída do processo. Um caso real: `ComboBox` com `ItemTemplate` de
   `<TextBlock><Run Text="{Binding …}"/></TextBlock>` entra em ping-pong de
   binding; trocar os `Run` por `TextBlock` resolve.
 - **`coverage.ps1` precisa do PowerShell 7 (`pwsh`).** No Windows PowerShell 5.1,
   a primeira linha de stderr do `dotnet test` vira exceção
   (`$ErrorActionPreference = 'Stop'`) e o script morre no meio da
   instrumentação, deixando DLL e PDB fora de par: as rodadas seguintes mostram um
-  assembly com 0% (`SymbolsNotMatchingException` no `--diag`). Corrija com
+  assembly com 0% (`SymbolsNotMatchingException` no `-- --diagnostic`). Corrija com
   `dotnet build MyTaskApp.slnx -c Release --no-incremental`.
 - **Testes intermitentes no CI** (headless Avalonia, arquivo preso em runner
   lento, processos com prazo de dreno): se o diff não toca a área, faça um rerun
