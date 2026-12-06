@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -280,8 +281,28 @@ public class TagRenderingTests
         swatches.Should().HaveCount(TagColor.Palette.Count);
         swatches.Should().OnlyContain(button => button.Command != null);
 
+        var picker = window.GetVisualDescendants().OfType<ColorView>().Single();
+        picker.IsEffectivelyVisible.Should().BeFalse();
+
+        var toggle = window.GetVisualDescendants().OfType<ToggleButton>()
+            .Single(button => Equals(button.Content, "Personalizar cor…"));
+        toggle.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+        window.UpdateLayout();
+
+        picker.IsEffectivelyVisible.Should().BeTrue();
+        picker.GetVisualChildren().Should().NotBeEmpty();
+
         swatches[2].Command!.Execute(swatches[2].CommandParameter);
         viewModel.ColorHex.Should().Be(TagColor.Palette[2]);
+        picker.Color.Should().Be(Color.Parse(TagColor.Palette[2]));
+
+        var customColor = Color.Parse("#123456");
+        picker.SetCurrentValue(ColorView.ColorProperty, customColor);
+        viewModel.ColorHex.Should().Be("#123456");
+
+        var preview = window.GetVisualDescendants().OfType<Border>()
+            .Single(border => border.Classes.Contains("tagChip"));
+        ((ISolidColorBrush)preview.Background!).Color.Should().Be(customColor);
 
         window.GetVisualDescendants().OfType<TextBlock>()
             .Should().Contain(text => text.Text == "Usada em 2 tarefas");
