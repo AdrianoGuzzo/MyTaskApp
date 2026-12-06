@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.38.0](https://github.com/AdrianoGuzzo/MyTaskApp/compare/v1.37.0...v1.38.0) (2026-12-06)
+
+
+### Added
+
+* atualize o status do Jira ao voltar para Hoje ([#238](https://github.com/AdrianoGuzzo/MyTaskApp/issues/238)) ([5aa5fed](https://github.com/AdrianoGuzzo/MyTaskApp/commit/5aa5fed2f1cf45a4d9db42f7a2c194c4629240cc))
+* permita restaurar tarefas concluídas para pendente ([#239](https://github.com/AdrianoGuzzo/MyTaskApp/issues/239)) ([fbef3b3](https://github.com/AdrianoGuzzo/MyTaskApp/commit/fbef3b3f110a55c5b4c42e059dfc4b40bebb0f93))
+
 ## [1.37.0](https://github.com/AdrianoGuzzo/MyTaskApp/compare/v1.36.3...v1.37.0) (2026-12-02)
 
 
