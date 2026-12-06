@@ -91,10 +91,25 @@ public sealed class RemoteTerminalTests : IAsyncLifetime
         terminal.Machine.Should().Be("Notebook");
 
         var channel = Connector.Channels[^1];
-        channel.Snapshot("olá do Claude\r\n");
+        var snapshot = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void CaptureScreen() => snapshot.TrySetResult(terminal.Screen!.ScreenText());
+
+        // Leia a tela na mesma fila que aplica a saída e redimensiona o buffer.
+        terminal.ScreenChanged += CaptureScreen;
+        try
+        {
+            channel.Snapshot("olá do Claude\r\n");
+            var screen = await snapshot.Task.WaitAsync(Patience, TestContext.Current.CancellationToken);
+            screen.Should().Contain("olá do Claude");
+        }
+        finally
+        {
+            terminal.ScreenChanged -= CaptureScreen;
+        }
+
         var you = Guid.NewGuid();
         channel.Send(new TerminalStateMessage(FakeTerminalChannel.Status(activity: AgentActivity.WaitingReview) with { YourClientId = you }));
-        await WaitUntil(() => terminal.Screen?.ScreenText().Contains("olá do Claude", StringComparison.Ordinal) == true && terminal.CanTakeControl);
+        await WaitUntil(() => terminal.CanTakeControl);
 
         terminal.CanType.Should().BeFalse("de longe, sem a vez, a tela só mostra");
         await terminal.PressAsync("esc");
@@ -109,6 +124,7 @@ public sealed class RemoteTerminalTests : IAsyncLifetime
             activity: AgentActivity.WaitingReview,
             lease: new TerminalLease(you, TerminalClientKind.Remote, "Pixel de teste", DateTimeOffset.UnixEpoch)) with { YourClientId = you }));
         await WaitUntil(() => terminal.HasControl);
+        terminal.CanReleaseControl.Should().BeTrue();
 
         terminal.CanType.Should().BeTrue();
         terminal.LeaseText.Should().StartWith("Você está com o controle");
@@ -127,6 +143,12 @@ public sealed class RemoteTerminalTests : IAsyncLifetime
 
         await terminal.ReleaseControlAsync();
         Sent<TerminalReleaseControl>(channel).Should().ContainSingle();
+
+        channel.Send(new TerminalStateMessage(FakeTerminalChannel.Status(activity: AgentActivity.WaitingReview) with { YourClientId = you }));
+        await WaitUntil(() => !terminal.HasControl && terminal.CanTakeControl);
+        terminal.CanType.Should().BeFalse();
+        await terminal.TypeTextAsync("x");
+        Sent<TerminalKeys>(channel).Should().HaveCount(4);
     }
 
     [Fact]
