@@ -71,7 +71,8 @@ public sealed partial class TodayViewModel(
     // O selo da conversa sem terminal (ADR-092) abre a conversa, não um terminal.
     ManagedConversationOpener? conversations = null,
     // O selo do Claude de outra máquina (ADR-103) segue o terminal de lá.
-    RemoteTerminalWindows? remoteTerminals = null) : ObservableObject, IDisposable
+    RemoteTerminalWindows? remoteTerminals = null,
+    AutomaticExternalRefresh? automaticRefresh = null) : ObservableObject, IDisposable
 {
     /// <summary>
     /// O rótulo "aguardando há N minutos" envelhece sozinho, então o quadro
@@ -398,6 +399,63 @@ public sealed partial class TodayViewModel(
             .Select(key => _captureLinks.GetValueOrDefault(key))
             .OfType<ExternalTask>()
             .ToList();
+    }
+
+    private bool _refreshingExternal;
+
+    public async Task RefreshVisibleIssuesAsync()
+    {
+        if (automaticRefresh is null || _refreshingExternal || IsReordering)
+        {
+            return;
+        }
+
+        _refreshingExternal = true;
+        try
+        {
+            var token = CancellationToken.None;
+            await LoadAsync(token);
+            var now = timeProvider.GetUtcNow();
+            var issues = Sections.SelectMany(section => section.Items)
+                .Where(row => !row.IsCompleted && row.External is { } link
+                    && link.Provider.Equals("Jira", StringComparison.OrdinalIgnoreCase)
+                    && now - link.SyncedAt >= AutomaticExternalRefresh.Interval)
+                .DistinctBy(row => row.TaskId)
+                .OrderBy(row => row.External!.SyncedAt)
+                .GroupBy(row => row.External!.Id, StringComparer.OrdinalIgnoreCase)
+                .Take(10)
+                .ToArray();
+
+            var changed = false;
+            foreach (var issue in issues)
+            {
+                foreach (var row in issue)
+                {
+                    try
+                    {
+                        var expected = row.External!;
+                        if (await automaticRefresh.ReadAsync(expected, token) is { } fresh)
+                        {
+                            changed |= await runner.RunAsync<ApplyAutomaticExternalRefreshHandler, bool>(
+                                (handler, ct) => handler.HandleAsync(row.TaskId, expected, fresh, ct), token);
+                        }
+                    }
+                    catch (Exception exception)
+                    {
+                        logger.LogWarning(exception, "AutomaticExternalRefreshFailed {TaskId}", row.TaskId);
+                    }
+                }
+            }
+
+            if (changed)
+            {
+                await LoadAsync(token);
+            }
+        }
+        finally
+        {
+            _refreshingExternal = false;
+        }
     }
 
     [RelayCommand]

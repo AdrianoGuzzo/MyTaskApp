@@ -25,7 +25,12 @@ branch.
 - **A linha vira `GAECO-1234 título`** e a tarefa nasce vinculada. Apagar a
   chave desfaz o vínculo.
 - **Na lista Hoje**, o tipo, a chave e o último status lido do Jira aparecem
-  acima do título. O status salvo fica visível sem rede e muda em **Atualizar do Jira**. Um
+  acima do título. O status salvo fica visível sem rede. Ao exibir ou voltar à lista Hoje
+  ou ao abrir uma tarefa em andamento, o app consulta em segundo plano as issues
+  lidas há pelo menos 10 minutos. A lista prioriza as leituras mais antigas e
+  consulta até 10 issues por ativação. O app compartilha o limite de 10 consultas
+  automáticas por minuto e pausa essas consultas por 10 minutos se o Jira
+  estiver indisponível. **Atualizar do Jira** consulta na hora. Um
   clique abre a issue. O menu `⋯` copia a chave, o link e o nome da branch, e
   abre o terminal e a pasta do worktree.
 - **Na tarefa**, um cartão com tipo, chave, status, título, branch e "lido do

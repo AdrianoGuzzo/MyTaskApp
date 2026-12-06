@@ -19,7 +19,7 @@ namespace MyTaskApp.Desktop.ViewModels;
 /// <para>
 /// <b>Offline primeiro.</b> O cartão nasce do retrato que veio com a linha,
 /// antes de qualquer consulta: a tarefa se desenha igual com o Jira fora do ar.
-/// "Atualizar do Jira" é o único caminho até a rede, e é manual.
+/// Ao abrir, o retrato salvo pode ser atualizado em segundo plano.
 /// </para>
 /// <para>
 /// <b>Vincular depois.</b> Uma tarefa criada sem issue ganha uma busca no
@@ -32,7 +32,8 @@ public sealed partial class TaskIssueViewModel(
     IClipboardWriter clipboard,
     IConfirmationDialog confirmation,
     TimeProvider timeProvider,
-    ILogger<TaskIssueViewModel> logger) : ObservableObject
+    ILogger<TaskIssueViewModel> logger,
+    AutomaticExternalRefresh? automaticRefresh = null) : ObservableObject
 {
     private Guid _taskId;
 
@@ -125,7 +126,7 @@ public sealed partial class TaskIssueViewModel(
     }
 
     /// <summary>O vínculo como está no banco, e a branch da convenção.</summary>
-    public async Task ActivateAsync(CancellationToken cancellationToken)
+    public async Task ActivateAsync(CancellationToken cancellationToken, bool refreshIssue = false)
     {
         try
         {
@@ -134,6 +135,21 @@ public sealed partial class TaskIssueViewModel(
                 cancellationToken);
 
             Show(context);
+            if (refreshIssue && !IsReadOnly && automaticRefresh is not null && context.Link is { } expected)
+            {
+                var taskId = _taskId;
+                var fresh = await automaticRefresh.ReadAsync(expected, cancellationToken);
+                if (fresh is not null && ReferenceEquals(Link, expected)
+                    && await runner.RunAsync<ApplyAutomaticExternalRefreshHandler, bool>(
+                        (handler, token) => handler.HandleAsync(taskId, expected, fresh, token), cancellationToken))
+                {
+                    Changed?.Invoke();
+                    if (ReferenceEquals(Link, expected))
+                    {
+                        await ActivateAsync(cancellationToken);
+                    }
+                }
+            }
         }
         catch (OperationCanceledException)
         {

@@ -25,6 +25,40 @@ public class ExternalTaskSearchTests
     }
 
     [Fact]
+    public async Task AutomaticRefresh_ReusesAReadAndWaitsUntilTheSnapshotExpires()
+    {
+        var refresh = new AutomaticExternalRefresh(Search(), _time, NullLogger<AutomaticExternalRefresh>.Instance);
+        var snapshot = _jira.Issues[0].ToLink(_time.GetUtcNow());
+
+        (await refresh.ReadAsync(snapshot, Ct)).Should().BeNull();
+        _jira.Reads.Should().BeEmpty();
+
+        _time.Advance(AutomaticExternalRefresh.Interval);
+        var fresh = await refresh.ReadAsync(snapshot, Ct);
+        fresh.Should().NotBeNull();
+        (await refresh.ReadAsync(snapshot, Ct)).Should().BeSameAs(fresh);
+        _jira.Reads.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task AutomaticRefresh_PausesAfterFailureButManualReadsStillWork()
+    {
+        var search = Search();
+        var refresh = new AutomaticExternalRefresh(search, _time, NullLogger<AutomaticExternalRefresh>.Instance);
+        var snapshot = _jira.Issues[0].ToLink(_time.GetUtcNow() - AutomaticExternalRefresh.Interval);
+        _jira.Failure = ExternalTaskFailure.Unavailable;
+
+        (await refresh.ReadAsync(snapshot, Ct)).Should().BeNull();
+        _jira.Failure = null;
+        (await refresh.ReadAsync(snapshot, Ct)).Should().BeNull();
+        _jira.Reads.Should().ContainSingle();
+        (await search.GetAsync(snapshot.Provider, snapshot.Id, Ct)).Should().NotBeNull();
+
+        _time.Advance(AutomaticExternalRefresh.Interval);
+        (await refresh.ReadAsync(snapshot, Ct)).Should().NotBeNull();
+    }
+
+    [Fact]
     public async Task ATitleFragment_FindsTheMatchingIssues()
     {
         var result = await Search().SearchAsync("corrigir erro", Ct);

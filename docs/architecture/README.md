@@ -159,6 +159,7 @@ Números dos ADRs; o link está na linha do índice abaixo.
 | [ADR-107](decisions/107-ciclo-de-vida-remoto-dos-terminais.md) | Diário do ciclo de vida e push dos terminais de Claude e Codex | Aceito | Parcial | remoto | TerminalLifecycleJournal, TerminalHistory, UnifiedPush, APNs |
 | [ADR-108](decisions/108-fcm-no-android-sem-aplicativo-auxiliar.md) | FCM no Android sem aplicativo auxiliar | Aceito | Parcial | remoto | Firebase, FcmMessagingService, OAuth, conta de serviço |
 | [ADR-109](decisions/109-som-do-terminal-interno-em-primeiro-plano.md) | Som do terminal interno em primeiro plano | Aceito | Implementado | agente-ia | AgentAttentionNotifier, som, terminal integrado |
+| [ADR-110](decisions/110-atualizacao-jira-por-ativacao.md) | Atualizar o Jira ao exibir a lista Hoje e abrir tarefas | Aceito | Implementado | jira | status, atualização automática |
 
 ## Novo ADR
 
