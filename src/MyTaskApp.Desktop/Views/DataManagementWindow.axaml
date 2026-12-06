@@ -263,6 +263,9 @@
                                   ToolTip.Tip="Mais ações">
                             <Button.Flyout>
                               <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="Restaurar para pendente"
+                                          Command="{Binding #Root.((vm:DataManagementViewModel)DataContext).RestoreToPendingCommand}"
+                                          CommandParameter="{Binding}" />
                                 <MenuItem Header="Mover para a lixeira…"
                                           Command="{Binding #Root.((vm:DataManagementViewModel)DataContext).MoveToTrashCommand}"
                                           CommandParameter="{Binding}" />

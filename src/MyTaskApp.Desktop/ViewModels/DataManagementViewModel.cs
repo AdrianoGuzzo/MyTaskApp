@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using MyTaskApp.Application.Abstractions;
 using MyTaskApp.Application.Lifecycle;
+using MyTaskApp.Application.Tasks;
 using MyTaskApp.Domain;
 using MyTaskApp.Domain.Auditing;
 using MyTaskApp.Domain.Lifecycle;
@@ -145,6 +146,23 @@ public sealed partial class DataManagementViewModel(
     /// <summary>Índice fora da lista vira "qualquer data", nunca uma exceção.</summary>
     private static int? WindowOf(int index) =>
         index >= 0 && index < PeriodDays.Length ? PeriodDays[index] : null;
+
+    [RelayCommand]
+    public async Task RestoreToPendingAsync(
+        ChecklistCardViewModel card,
+        CancellationToken cancellationToken)
+    {
+        var restored = await TryAsync(
+            () => runner.RunAsync<ReopenOccurrenceHandler>(
+                (handler, token) => handler.HandleAsync(new ReopenConcludedChecklist(card.TaskId), token),
+                cancellationToken),
+            "Não foi possível restaurar este checklist para pendente.");
+
+        if (restored)
+        {
+            await AfterChangeAsync("Checklist restaurado para pendente.", cancellationToken);
+        }
+    }
 
     /// <summary>Guarda um concluído no arquivo (§1). Não pergunta: se desfaz em dois cliques.</summary>
     [RelayCommand]
