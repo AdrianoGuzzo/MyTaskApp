@@ -78,8 +78,7 @@ public sealed class UnlinkTaskFromExternalHandler(ITaskItemRepository tasks, IUn
 }
 
 /// <summary>
-/// "Atualizar do Jira": título, tipo e status como estão agora. Manual, de
-/// propósito — nada de polling (ADR-045). Sem rede, o retrato fica como estava
+/// "Atualizar do Jira": título, tipo e status como estão agora. Comando manual, sem o intervalo da atualização automática. Sem rede, o retrato fica como estava
 /// e a mensagem diz por quê.
 /// </summary>
 public sealed record RefreshExternalTask(Guid TaskId);

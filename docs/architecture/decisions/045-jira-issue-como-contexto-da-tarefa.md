@@ -7,7 +7,7 @@
 | **Categoria** | integracoes |
 | **Registrado** | 2026-10-03, commit `f2857d7` (primeiro commit em que o ADR aparece) |
 | **Palavras-chave** | ExternalLink, IssueKey, IExternalTaskProvider, ExternalTaskSearch, OAuth 3LO, DpapiSecretStore, convenção de branch, autocomplete |
-| **Relações** | revisto por: [ADR-056](056-operacoes-de-banco-politica-central.md); relacionado: [ADR-013](013-captura-rapida-uma-linha-uma-tarefa.md), [ADR-027](027-aba-desenvolvimento-worktree-git.md), [ADR-047](047-pr-aberta-da-branch-pelo-gh.md) |
+| **Relações** | revisto por: [ADR-110](110-atualizacao-jira-por-ativacao.md), [ADR-056](056-operacoes-de-banco-politica-central.md); relacionado: [ADR-013](013-captura-rapida-uma-linha-uma-tarefa.md), [ADR-027](027-aba-desenvolvimento-worktree-git.md), [ADR-047](047-pr-aberta-da-branch-pelo-gh.md) |
 | **Código** | `src/MyTaskApp.Domain/External/ExternalLink.cs`, `src/MyTaskApp.Application/External/ExternalTaskSearch.cs`, `src/MyTaskApp.Application/External/BranchNaming.cs`, `src/MyTaskApp.Infrastructure/Jira/JiraAuthenticationService.cs` |
 
 **Contexto:** quem trabalha em várias tarefas ao mesmo tempo precisa, ao

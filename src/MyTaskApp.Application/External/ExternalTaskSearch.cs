@@ -66,6 +66,8 @@ public sealed class ExternalTaskSearch(
     /// </summary>
     private int _generation;
 
+    internal int ConnectionGeneration => Volatile.Read(ref _generation);
+
     public async Task<ExternalTaskSearchResult> SearchAsync(string? query, CancellationToken cancellationToken = default)
     {
         var trimmed = Collapse(query);

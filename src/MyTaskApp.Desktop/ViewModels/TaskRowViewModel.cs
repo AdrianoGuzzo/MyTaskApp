@@ -133,6 +133,10 @@ public sealed class TaskRowViewModel : ObservableObject
     /// <summary>"BUG" — o selo do tipo, o mesmo da sugestão.</summary>
     public string IssueTypeLabel => IssueTypes.Label(External?.IssueType);
 
+    public string? IssueStatus => External?.Status;
+
+    public bool HasIssueStatus => !string.IsNullOrWhiteSpace(IssueStatus);
+
     public bool IsBugIssue => IssueTypes.KindOf(External?.IssueType) == IssueKind.Bug;
 
     public bool IsStoryIssue => IssueTypes.KindOf(External?.IssueType) == IssueKind.Story;

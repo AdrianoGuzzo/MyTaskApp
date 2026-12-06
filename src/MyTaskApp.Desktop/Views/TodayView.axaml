@@ -291,11 +291,10 @@
               destaque: é ela que o usuário reconhece entre dez tarefas abertas.
               Um clique abre a issue; o balão diz o que ela é sem abrir nada.
             -->
-            <StackPanel x:Name="IssueLine"
-                        Orientation="Horizontal"
-                        Spacing="5"
-                        HorizontalAlignment="Left"
-                        IsVisible="{Binding HasIssue}">
+            <Grid x:Name="IssueLine"
+                  ColumnDefinitions="Auto,Auto,*"
+                  ColumnSpacing="5"
+                  IsVisible="{Binding HasIssue}">
               <Border Classes="rowIssueType"
                       Classes.bug="{Binding IsBugIssue}"
                       Classes.story="{Binding IsStoryIssue}"
@@ -303,13 +302,22 @@
                 <TextBlock Text="{Binding IssueTypeLabel}" />
               </Border>
               <TextBlock x:Name="IssueKeyText"
+                         Grid.Column="1"
                          Classes="rowIssueKey"
                          Text="{Binding IssueKey}"
                          Background="Transparent"
                          Cursor="Hand"
                          Tapped="OnIssueKeyTapped"
                          ToolTip.Tip="{Binding IssueTip}" />
-            </StackPanel>
+              <TextBlock Grid.Column="2"
+                         Classes="rowIssueStatus"
+                         Text="{Binding IssueStatus}"
+                         IsVisible="{Binding HasIssueStatus}"
+                         TextTrimming="CharacterEllipsis"
+                         VerticalAlignment="Center"
+                         FontSize="10.5"
+                         Foreground="{DynamicResource WidgetTextMidBrush}" />
+            </Grid>
 
             <!--
               Um clique no texto copia o título (ver OnTitleTapped),
