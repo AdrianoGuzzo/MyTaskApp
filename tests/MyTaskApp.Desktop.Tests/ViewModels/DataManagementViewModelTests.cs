@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using MyTaskApp.Application.Lifecycle;
+using MyTaskApp.Application.Tasks;
 using MyTaskApp.Desktop.ViewModels;
 using MyTaskApp.Domain.Auditing;
 using MyTaskApp.Domain.Lifecycle;
@@ -158,6 +159,27 @@ public class DataManagementViewModelTests
 
         viewModel.Concluded.Select(card => card.Title).Should().Equal("Pagar o boleto");
         viewModel.HasConcluded.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task RestoringAConcludedChecklistToPending_RefreshesTheHistoryAndNotifiesTheMainList()
+    {
+        var row = ConcludedRow();
+        AreaReturns(DataRetentionPolicy.Factory, row);
+
+        var viewModel = ViewModel();
+        await viewModel.RefreshConcludedAsync(Ct);
+        var card = viewModel.Concluded.Single();
+        var notified = 0;
+        viewModel.ChecklistsChanged += () => notified++;
+        AreaReturns(DataRetentionPolicy.Factory);
+
+        await viewModel.RestoreToPendingAsync(card, Ct);
+
+        _runner.Invoked.Should().Contain(typeof(ReopenOccurrenceHandler));
+        viewModel.HasConcluded.Should().BeFalse();
+        viewModel.StatusMessage.Should().Be("Checklist restaurado para pendente.");
+        notified.Should().Be(1);
     }
 
     [Fact]

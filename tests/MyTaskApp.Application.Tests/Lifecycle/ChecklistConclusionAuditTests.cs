@@ -119,6 +119,23 @@ public class ChecklistConclusionAuditTests
     }
 
     [Fact]
+    public async Task ReopeningByChecklistId_RestoresPendingAndRecordsTheChange()
+    {
+        var task = TaskItem.Create("Fechar o mês", Now);
+        var occurrence = task.Occurrences.Single();
+        task.CompleteOccurrence(occurrence.Id, Now);
+        _repository.Seed(task);
+
+        await Reopen().HandleAsync(new ReopenConcludedChecklist(task.Id), Ct);
+
+        occurrence.Status.Should().Be(TaskItemStatus.Pending);
+        occurrence.CompletedAt.Should().BeNull();
+        task.ConcludedAt.Should().BeNull();
+        _audit.Operations.Should().Equal(TaskAuditOperation.Reopened);
+        _repository.SaveCount.Should().Be(1);
+    }
+
+    [Fact]
     public async Task CompletingSomethingArchived_IsRefusedAndRecordsNothing()
     {
         var task = TaskItem.Create("Fechar o mês", Now);

@@ -39,5 +39,9 @@
   com restauração, exclusão definitiva e histórico de auditoria; a política de
   arquivamento automático fica na aba Configurações. A aba Worktrees limpa os
   worktrees que sobraram ([desenvolvimento](desenvolvimento-worktrees.md)).
+- Na aba **Concluídos**, abra o menu `⋯` da tarefa e selecione **Restaurar
+  para pendente**. A tarefa volta à lista principal com a ocorrência concluída
+  mais recente reaberta, mantendo a programação original e registrando a
+  reabertura no histórico.
 - O arquivamento automático nasce desligado, e a auditoria sobrevive à exclusão
   definitiva (sem chave estrangeira), como decidido no ADR-020.
